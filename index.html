@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Travels hotel booking</title>
+<meta name="claude:search" content="Travels is a demo hotel booking app for last-minute business trips. Enter a new meeting address, compare up to ten nearby sample hotels, and book one with saved details to get a confirmation code and receipt. Teal and amber, responsive layout with sorting, quiet room and free cancellation toggles, room details and email receipt demo.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap">
+<style>
+/* Layout: header band and search bar, then wide result rows that stack on phones */
+:root{
+  --bg:#eef3f4; --card:#fff; --ink:#0f2a30; --muted:#4f676d; --line:#d3dfe1;
+  --brand:#0b5f66; --on-brand:#fff; --soft:#dcecec; --signal:#f2a93b; --bad:#a62b1f; --bad-bg:#fbe9e6;
+  --head:Sora,system-ui,sans-serif; --body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b1619; --card:#132327; --ink:#e7f1f2; --muted:#9db4b9; --line:#264046;
+  --brand:#5cc4c4; --on-brand:#04191b; --soft:#1a383c; --signal:#f2b455; --bad:#ffa497; --bad-bg:#3a1c19; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1619; --card:#132327; --ink:#e7f1f2; --muted:#9db4b9; --line:#264046;
+  --brand:#5cc4c4; --on-brand:#04191b; --soft:#1a383c; --signal:#f2b455; --bad:#ffa497; --bad-bg:#3a1c19; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+.wrap{max-width:1040px;margin:0 auto;padding-block:16px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--head);line-height:1.2;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.7rem,6vw,2.6rem)} h2{font-size:1.35rem} h3{font-size:1.05rem}
+p{margin:0}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
+.logo{font:700 1.25rem var(--head);display:flex;align-items:center;gap:8px}
+.logo i{width:12px;height:12px;border-radius:50% 50% 50% 0;background:var(--signal);transform:rotate(-45deg)}
+.who{font-size:.82rem;color:var(--muted);text-align:right}
+.stack{display:flex;flex-direction:column;gap:16px}
+.narrow{max-width:560px;margin:0 auto;width:100%}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+label{font-weight:600;font-size:.9rem;display:block;margin-bottom:6px}
+input{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:13px 14px}
+input[aria-invalid="true"]{border-color:var(--bad)}
+button{font:600 1rem var(--body);cursor:pointer;border-radius:10px;padding:13px 18px;border:1.5px solid var(--brand);background:var(--brand);color:var(--on-brand)}
+button.alt{background:transparent;color:var(--brand)}
+button.chip{font-size:.85rem;padding:7px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.full{width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.muted{color:var(--muted);font-size:.9rem}
+.error{color:var(--bad);font-size:.9rem;font-weight:500}
+.note{background:var(--soft);border-radius:10px;padding:12px 14px;font-size:.92rem}
+.alert{background:var(--bad-bg);color:var(--bad);border-radius:10px;padding:12px 14px;font-weight:500}
+.cards{display:grid;gap:14px;grid-template-columns:1fr;list-style:none;margin:0;padding:0}
+@media(min-width:860px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.hotel{display:flex;flex-direction:column;gap:10px;min-width:0}
+.hotel.best{border-color:var(--brand);border-width:2px}
+.tag{font-size:.75rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px}
+.best .tag{color:var(--brand)}
+.facts{display:flex;gap:14px;flex-wrap:wrap;font-weight:600;font-size:.9rem;font-variant-numeric:tabular-nums}
+.price{font:700 1.5rem var(--head);font-variant-numeric:tabular-nums}
+.hotel button{margin-top:auto}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px;font-size:.93rem;font-variant-numeric:tabular-nums}
+dt{color:var(--muted)} dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.total{font-weight:600;font-size:1.05rem;color:var(--ink)}
+hr{border:0;border-top:1.5px dashed var(--line);margin:14px 0;width:100%}
+.code{font:700 2rem var(--head);letter-spacing:.08em;user-select:all;overflow-wrap:anywhere}
+dialog{border:0;border-radius:16px;padding:0;width:min(480px,calc(100% - 24px));max-height:92%;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(3,18,21,.6)}
+@media(max-width:600px){dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}}
+.sheet{padding:20px}
+.spin{width:36px;height:36px;border:4px solid var(--soft);border-top-color:var(--brand);border-radius:50%;animation:s .8s linear infinite;margin:0 auto}
+@keyframes s{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+details{margin-top:40px;font-size:.9rem;color:var(--muted)}
+summary{cursor:pointer;padding:8px 0}
+[tabindex="-1"]:focus{outline:none}
+select{font:inherit;padding:8px;border-radius:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);max-width:100%}
+.band{background:#0a3f47;color:#fff}
+.band .wrap{padding-block:14px 44px}
+.band header{margin:0;flex-wrap:wrap}
+.band header button{background:var(--signal);border-color:var(--signal);color:#1d1300;min-height:44px}
+.band + .wrap{padding-block:0 40px}
+.searchbox{display:grid;gap:4px;grid-template-columns:1fr 1fr;background:var(--signal);border-radius:12px;padding:4px;margin-top:-30px}
+.searchbox>div{min-width:0;background:var(--card);border-radius:8px;padding:8px 10px}
+.searchbox>div:first-child,.searchbox>button{grid-column:1/-1}
+.searchbox label{margin:0;font-size:.8rem}
+.searchbox input{border:0;padding:4px 0;border-radius:4px;min-width:0;min-height:34px}
+.searchbox button{border-radius:8px;min-height:48px}
+@media(min-width:760px){.searchbox{grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1fr) auto}.searchbox>div:first-child,.searchbox>button{grid-column:auto}.searchbox button{padding-inline:28px}}
+main{padding-top:20px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.tools label{margin:0}
+.tools select{min-height:44px}
+.toggle{min-height:44px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-size:.92rem}
+.toggle[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.cards{list-style:none;margin:0;padding:0;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.hotel{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);padding:12px;min-width:0}
+.hotel.top{border-color:var(--brand)}
+.photo{position:relative;margin:0;min-width:0}
+.photo svg{display:block;width:100%;height:100%;min-height:170px;max-height:190px;border-radius:8px}
+.photo figcaption{position:absolute;left:8px;bottom:8px;background:rgba(0,0,0,.68);color:#fff;font-size:.72rem;padding:2px 8px;border-radius:5px}
+.info,.buy{min-width:0;display:flex;flex-direction:column;gap:6px}
+.pick{font-size:.8rem;font-weight:600;color:var(--brand)}
+.dist{color:var(--brand);font-weight:600;font-size:.9rem}
+.scores{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:.88rem}
+.scores b{background:var(--brand);color:var(--on-brand);border-radius:7px 7px 7px 0;padding:3px 8px;margin-right:6px;display:inline-block}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:.78rem;background:var(--soft);border-radius:5px;padding:3px 8px}
+.price{font:700 1.5rem var(--head);font-variant-numeric:tabular-nums}
+.buy{border-top:1px solid var(--line);padding-top:10px}
+.buy button{min-height:48px;margin-top:4px}
+@media(min-width:760px){.photo svg{max-height:260px}.hotel{grid-template-columns:240px minmax(0,1fr) 210px}.buy{border:0;padding:0;text-align:right;justify-content:flex-end}}
+.two{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}
+.two>*{min-width:0}
+@media(min-width:860px){.two{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.gallery{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:560px){.gallery{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}}
+.gallery svg{max-height:340px}
+.checks{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.no{color:var(--muted)}
+.back{justify-self:start;align-self:flex-start}
+</style>
+
+</head>
+<body>
+<div class="band"><div class="wrap">
+  <header><div class="logo"><i></i>Travels</div><button id="preset">Moved Meeting?</button></header>
+</div></div>
+<div class="wrap">
+  <form id="form" class="searchbox" novalidate>
+    <div><label for="addr">Meeting address or venue</label><input id="addr" autocomplete="street-address" placeholder="Type or paste the address"></div>
+    <div><label for="cin">Check-in</label><input id="cin" type="date"></div>
+    <div><label for="cout">Check-out</label><input id="cout" type="date"></div>
+    <button id="go">Search</button>
+  </form>
+  <p id="err" class="error" role="alert" hidden style="margin-top:8px"></p>
+
+  <main>
+    <section id="home" class="stack narrow" style="text-align:center;padding-top:20px">
+      <h1>Meeting moved? Sleep near the new one.</h1>
+      <p class="muted">Enter the new address, or tap <b>Moved Meeting?</b> to try it with a sample venue and tonight's date.</p>
+    </section>
+    <section id="loading" class="stack" hidden aria-live="polite" style="text-align:center;padding-top:40px"><div class="spin"></div><p>Finding hotels near your meeting…</p></section>
+    <section id="results" class="stack" hidden>
+      <div><h2 id="resTitle" tabindex="-1"></h2><p id="resSub" class="muted" style="overflow-wrap:anywhere"></p></div>
+      <div class="tools">
+        <label for="sort">Sort by</label>
+        <select id="sort"><option value="rec">Recommended</option><option value="price">Lowest price</option><option value="near">Closest to meeting</option><option value="comfort">Highest comfort score</option></select>
+        <button class="toggle" data-filter="quiet" aria-pressed="false">Quiet room</button>
+        <button class="toggle" data-filter="flex" aria-pressed="false">Free cancellation</button>
+      </div>
+      <p id="resMsg" class="note" role="status" hidden></p>
+      <ul id="cards" class="cards"></ul>
+    </section>
+    <section id="detail" class="stack" hidden></section>
+    <section id="done" class="stack narrow" hidden></section>
+  </main>
+
+  <p class="muted" style="margin-top:32px">Travels is a demo prototype. Hotels and reviews are made up, and no real bookings or payments are made.</p>
+  <details><summary>Demo controls</summary>
+    <p>This is a prototype. Hotels, reviews, distances and payments are made up, and nothing is booked, charged or emailed.</p>
+    <p style="margin-top:8px"><select id="scenario" aria-label="Demo situation">
+      <option value="ok">Everything works</option><option value="none">No hotels found (next search)</option>
+      <option value="pay">Payment fails (next booking)</option><option value="sold">Room sells out (next booking)</option></select></p>
+  </details>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), TAX=0.17;
+// [name, area avg review, reviews, nightly AED, km, quiet, sleep, work, free cancel, wifi Mbps, room]
+const POOL=[
+ ["The Meridian Court",9.1,1284,560,0.4,9.2,9.0,9.3,1,210,"Executive king"],
+ ["Harbourline Suites",8.8,942,495,0.9,8.7,8.8,9.0,1,180,"Queen studio"],
+ ["Palm & Ledger Hotel",8.6,1710,430,1.3,8.4,8.5,8.8,1,150,"King room"],
+ ["Quartz Business Inn",8.1,655,390,1.9,7.6,8.0,8.6,0,95,"Double room"],
+ ["Saffron Gate Hotel",9.3,803,640,2.2,9.5,9.4,8.7,1,240,"Deluxe king"],
+ ["Lantern House",8.4,388,345,2.8,9.0,8.6,7.4,0,80,"Courtyard queen"],
+ ["Cedar Walk Residences",8.9,517,525,3.4,8.9,9.1,9.1,1,200,"One-bedroom suite"],
+ ["Compass Point Hotel",7.9,2043,310,4.1,6.8,7.5,7.9,1,60,"Twin room"],
+ ["Aurelia Grand",9.5,2290,1250,0.6,9.1,9.6,9.2,0,300,"Grand suite"],
+ ["Juniper Stay",7.8,276,265,6.2,7.2,7.6,7.0,0,45,"Compact double"]
+].map((p,id)=>({id,name:p[0],review:p[1],count:p[2],price:p[3],km:p[4],qs:p[5],sleep:p[6],work:p[7],flex:!!p[8],wifi:p[9],room:p[10],
+  comfort:+((p[5]+p[6]+p[7])/3).toFixed(1),quiet:p[5]>=8.5,sold:false}));
+let hotels=[],trip=null,filters={quiet:false,flex:false},opened=Date.now(),run=0,busy=false,current=null,listY=0;
+let guest={name:"Alex Morgan",email:"alex.morgan@example.com"};
+
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const iso=o=>{const d=new Date();d.setDate(d.getDate()+o);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const nice=s=>new Date(s+"T12:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const money=n=>"AED "+n.toLocaleString("en-US");
+const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+const bill=h=>{const room=h.price*trip.nights,tax=Math.round(room*TAX);return{room,tax,total:room+tax}};
+const nightly=h=>Math.round(h.price*(1+TAX));
+const travel=h=>h.km<=1.2?{mode:"walk",min:Math.round(h.km*12.5)}:{mode:"drive",min:Math.round(h.km*2.5+3)};
+const trv=h=>`${h.km.toFixed(1)} km · about ${travel(h).min} min ${travel(h).mode}`;
+const rec=h=>h.comfort*4+h.review*2-h.km*2-h.price/60;
+
+function show(id){for(const s of ["home","loading","results","detail","done"])$(s).hidden=s!==id;$("form").hidden=id==="done";window.scrollTo(0,0)}
+
+// Drawn stand-ins for photos
+function room(i){
+  const wall=["#cfe0e2","#e3dccd","#d5dbe8","#d3e2d6","#e8d9d5"][i%5], bed=["#0b5f66","#7a4b2a","#34508a","#2f6b4a","#8a3f4d"][i%5];
+  return `<svg viewBox="0 0 240 170" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of a hotel room"><rect width="240" height="170" fill="${wall}"/><rect y="128" width="240" height="42" fill="#a8855f"/>
+  <rect x="${i%2?18:148}" y="18" width="74" height="62" fill="#21425c"/><circle cx="${i%2?74:204}" cy="34" r="7" fill="#f2b455"/><path d="M${i%2?18:148} 80v-20h18v-12h16v18h14v-26h14v20h12v20z" fill="#0f2a30"/>
+  <rect x="42" y="70" width="156" height="50" rx="6" fill="#5d4330"/><rect x="34" y="104" width="172" height="40" rx="6" fill="#fff"/><rect x="34" y="122" width="172" height="28" rx="4" fill="${bed}"/>
+  <rect x="54" y="88" width="56" height="20" rx="8" fill="#fff"/><rect x="128" y="88" width="56" height="20" rx="8" fill="#fff"/><path d="M212 120h20M222 120V92" stroke="#3b2b1f" stroke-width="3"/><path d="M212 92h20l-5-14h-10z" fill="#f2b455"/></svg>`;
+}
+const bath=()=>`<svg viewBox="0 0 160 170" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of a hotel bathroom"><rect width="160" height="170" fill="#dcebec"/><path d="M0 34h160M0 68h160M0 102h160M40 0v136M80 0v136M120 0v136" stroke="#fff" stroke-width="2"/><rect y="136" width="160" height="34" fill="#8fa9ad"/><circle cx="48" cy="56" r="27" fill="#bfe0ea" stroke="#0f2a30" stroke-width="3"/><rect x="18" y="100" width="62" height="15" rx="6" fill="#fff"/><rect x="28" y="115" width="42" height="31" fill="#0b5f66"/><path d="M49 100V89h9" fill="none" stroke="#0f2a30" stroke-width="3"/><path d="M92 112h60v16q-3 18-30 18t-30-18z" fill="#fff"/><path d="M144 112V58h-18" fill="none" stroke="#0f2a30" stroke-width="3"/><path d="M118 58h16l-3 8h-10z" fill="#0f2a30"/></svg>`;
+const photo=svg=>`<figure class="photo">${svg}<figcaption>Illustration, not a real photo</figcaption></figure>`;
+const scores=h=>`<div class="scores"><span><b>${h.comfort.toFixed(1)}</b>Comfort</span><span><b>${h.review.toFixed(1)}</b>${h.count.toLocaleString("en-US")} sample reviews</span></div>`;
+
+function readTrip(){
+  const venue=$("addr").value.trim().replace(/\s+/g," "), a=$("cin").value, b=$("cout").value;
+  const nights=Math.round((new Date(b)-new Date(a))/864e5);
+  let problem="",field="addr";
+  if(!venue)problem="Enter the meeting address to search.";
+  else if(venue.length<4||!/\p{L}{2}/u.test(venue))problem="Add a venue name, street or area.";
+  else if(!a||a<iso(0)){problem="Choose a check-in date from today onwards.";field="cin"}
+  else if(!b||!(nights>=1)){problem="Check-out must be after check-in.";field="cout"}
+  else if(nights>30){problem="Choose a stay of 30 nights or fewer.";field="cout"}
+  $("err").hidden=!problem;$("err").textContent=problem;
+  if(problem){$(field).focus();return null}
+  return{venue,a,b,nights};
+}
+function search(){
+  const t=readTrip();if(!t)return;
+  const none=$("scenario").value==="none";if(none)$("scenario").value="ok";
+  trip=t;show("loading");const id=++run;
+  setTimeout(()=>{if(id!==run)return;hotels=none?[]:POOL.map(h=>({...h,sold:false}));render();show("results");$("resTitle").focus({preventScroll:true})},600);
+}
+function visible(){
+  const by={rec:(a,b)=>rec(b)-rec(a),price:(a,b)=>a.price-b.price,near:(a,b)=>a.km-b.km,comfort:(a,b)=>b.comfort-a.comfort}[$("sort").value];
+  return hotels.filter(h=>(!filters.quiet||h.quiet)&&(!filters.flex||h.flex)).sort(by);
+}
+function render(){
+  const list=visible(),n=list.length,top=[...hotels].sort((a,b)=>rec(b)-rec(a)).slice(0,3).map(h=>h.id);
+  $("resTitle").textContent=n?`${plural(n,"hotel")} near your meeting`:"No hotels to show";
+  $("resSub").textContent=`${trip.venue} · ${nice(trip.a)} to ${nice(trip.b)} · ${plural(trip.nights,"night")}`;
+  $("resMsg").hidden=n===10;
+  $("resMsg").textContent=!hotels.length?"We found no hotels for this search. Try a nearby landmark or different dates, then search again."
+    :n?`Showing ${n} of ${hotels.length}. The others do not match your filters.`:"No hotels match these filters. Turn a filter off to see more.";
+  $("cards").innerHTML=list.map(h=>`<li class="panel hotel ${top.includes(h.id)?"top":""}">${photo(room(h.id))}
+    <div class="info">${top.includes(h.id)?`<p class="pick">Top pick ${top.indexOf(h.id)+1}</p>`:""}<h3>${esc(h.name)}</h3>
+      <p class="dist">${trv(h)}</p><p class="muted">${h.room}</p>${scores(h)}
+      <div class="tags">${h.quiet?"<span>Quiet room</span>":""}<span>${h.flex?"Free cancellation":"Non-refundable"}</span><span>Wi-Fi ${h.wifi} Mbps</span></div></div>
+    <div class="buy"><div><span class="price">${money(nightly(h))}</span> <span class="muted">a night</span></div>
+      <p><b>${money(bill(h).total)} total</b></p><p class="muted">${plural(trip.nights,"night")}, taxes included</p>
+      <button data-view="${h.id}" ${h.sold?"disabled":""}>${h.sold?"Sold out":"View room"}</button></div></li>`).join("");
+}
+
+function openDetail(h){
+  current=h;const c=bill(h);
+  const checks=[[h.wifi>=100,`Fast Wi-Fi (${h.wifi} Mbps)`,`Basic Wi-Fi (${h.wifi} Mbps)`],[h.quiet,"Quiet floor","No quiet floor"],
+    [h.flex,`Flexible cancellation: free until 6:00 PM on ${nice(trip.a)}`,"Non-refundable rate"],[true,"Expense receipt ready",""]];
+  $("detail").innerHTML=`<button class="alt back" data-back>← Back to hotels</button>
+    <div><h2 id="dTitle" tabindex="-1">${esc(h.name)}</h2><p class="dist">${trv(h)} to your meeting</p></div>
+    <div class="gallery">${photo(room(h.id))}${photo(bath())}</div>
+    <div class="two"><div class="stack"><div class="panel stack"><h3>${h.room}</h3>${scores(h)}
+        <p class="muted">Comfort score: quietness ${h.qs.toFixed(1)}, sleep ${h.sleep.toFixed(1)}, work setup ${h.work.toFixed(1)} (out of 10).</p></div>
+      <div class="panel stack"><h3>Business essentials</h3><ul class="checks">${checks.map(([y,a,b])=>`<li class="${y?"":"no"}">${y?"✓":"✕"} ${y?a:b}</li>`).join("")}</ul></div></div>
+    <form id="pay" class="panel stack" novalidate><h3>Guest details</h3>
+      <div><label for="gName">Guest name</label><input id="gName" autocomplete="name" value="${esc(guest.name)}"></div>
+      <div><label for="gMail">Email for receipt</label><input id="gMail" type="email" autocomplete="email" value="${esc(guest.email)}"></div>
+      <dl><dt>${money(h.price)} × ${plural(trip.nights,"night")}</dt><dd>${money(c.room)}</dd><dt>Taxes and fees</dt><dd>${money(c.tax)}</dd>
+        <dt class="total">Total</dt><dd class="total">${money(c.total)}</dd><dt>Payment</dt><dd>Visa •••• 4242 (demo)</dd></dl>
+      <div id="payMsg" class="stack" role="alert" hidden></div>
+      <button id="book" class="full">Book Now</button></form></div>`;
+  show("detail");$("form").hidden=true;$("dTitle").focus({preventScroll:true});
+  $("pay").onsubmit=e=>{e.preventDefault();book(h)};
+}
+function book(h){
+  if(busy||h.sold)return;
+  const name=$("gName").value.trim(),email=$("gMail").value.trim(),msg=$("payMsg");
+  const problem=!name?"Enter the guest name.":!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)?"Enter a valid email address.":"";
+  if(problem){msg.hidden=false;msg.innerHTML=`<p class="error">${problem}</p>`;return}
+  guest={name,email};busy=true;$("book").disabled=true;$("book").textContent="Booking…";msg.hidden=true;
+  const mode=$("scenario").value;if(mode==="pay"||mode==="sold")$("scenario").value="ok";
+  const id=run;
+  setTimeout(()=>{
+    busy=false;if(id!==run||current!==h||$("detail").hidden)return;
+    if(mode!=="pay"&&mode!=="sold")return confirmed(h);
+    if(mode==="sold"){h.sold=true;render()}
+    $("book").disabled=h.sold;$("book").textContent=h.sold?"Sold out":"Book Now";
+    const others=[...hotels].filter(o=>o.id!==h.id&&!o.sold).sort((a,b)=>rec(b)-rec(a)).slice(0,2);
+    msg.hidden=false;msg.innerHTML=`<p class="alert">${mode==="sold"?"The last room just sold out.":"Your payment did not go through."} You have not been charged. Try one of these:</p>`+
+      others.map(o=>`<button type="button" class="alt full" data-view="${o.id}">${esc(o.name)} · ${money(bill(o).total)}</button>`).join("");
+  },800);
+}
+function confirmed(h){
+  const abc="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",c=bill(h);
+  const code="TRV-"+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>abc[b%32]).join("");
+  const rows=[["Hotel",h.name],["Room",h.room],["Guest",guest.name],["Check-in",nice(trip.a)+", from 3:00 PM"],["Check-out",nice(trip.b)+", by 12:00 PM"],["Meeting",trip.venue],
+    ["Room cost",money(c.room)],["Taxes and fees",money(c.tax)],["Total paid",money(c.total)],["Cancellation",h.flex?"Free until 6:00 PM on "+nice(trip.a):"Non-refundable"]];
+  const secs=Math.max(1,Math.round((Date.now()-opened)/1000));
+  $("done").innerHTML=`<h1 id="doneTitle" tabindex="-1">You're booked.</h1><p class="muted">Done in ${secs} seconds.</p>
+    <div class="panel"><p class="muted">Confirmation code</p><p class="code" id="code">${code}</p><hr><dl>${rows.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join("")}</dl></div>
+    <div class="panel stack"><h3>Directions to Meeting</h3><p class="dist">${trv(h)}</p>
+      <p>From ${esc(h.name)} to ${esc(trip.venue)}. ${travel(h).mode==="walk"?"Close enough to walk.":"Take a taxi, and allow extra time for traffic."}</p>
+      <p class="muted">Estimated for this demo, not live directions.</p></div>
+    <p class="note">Demo booking. No real room was reserved and no money moved.</p>
+    <button class="full" id="mail">Email Receipt</button><p id="mailMsg" class="note" role="status" hidden></p>
+    <button class="alt full" id="again">New Search</button>`;
+  show("done");$("doneTitle").focus({preventScroll:true});
+  $("mail").onclick=()=>{$("mailMsg").hidden=false;$("mailMsg").textContent=`Demo only: the receipt for ${code} would go to ${guest.email}. No email was actually sent.`;$("mail").disabled=true};
+  $("again").onclick=()=>{run++;trip=null;hotels=[];opened=Date.now();$("addr").value="";$("cin").value=iso(0);$("cout").value=iso(1);
+    filters={quiet:false,flex:false};$("sort").value="rec";document.querySelectorAll("[data-filter]").forEach(b=>b.setAttribute("aria-pressed","false"));show("home");$("addr").focus()};
+}
+
+$("cin").value=$("cin").min=iso(0);$("cout").value=iso(1);$("cout").min=iso(1);
+$("cin").onchange=()=>{const a=$("cin").value;if(!a)return;const d=new Date(a+"T12:00Z");d.setUTCDate(d.getUTCDate()+1);const next=d.toISOString().slice(0,10);$("cout").min=next;if($("cout").value<next)$("cout").value=next};
+$("form").onsubmit=e=>{e.preventDefault();search()};
+$("preset").onclick=()=>{if(busy)return;$("addr").value="Gate Avenue, DIFC, Dubai";$("cin").value=iso(0);$("cout").value=iso(1);search()};
+$("sort").onchange=render;
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||b.disabled)return;
+  if(b.dataset.filter){const k=b.dataset.filter;filters[k]=!filters[k];b.setAttribute("aria-pressed",filters[k]);render()}
+  if(b.dataset.view){if(!$("results").hidden)listY=scrollY;openDetail(hotels.find(h=>h.id==b.dataset.view))}
+  if(b.hasAttribute("data-back")){render();show("results");scrollTo(0,listY)}
+});
+})();
+</script>
+</body>
+</html>
